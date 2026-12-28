@@ -57,7 +57,10 @@ def test_mad():
 def test_madmedianrule():
     """Test function madmedianrule."""
     a = [1.2, 3, 4.5, 2.4, 5, 12.7, 0.4]
-    assert np.all(madmedianrule(a) == [False, False, False, False, False, True, False])
+    expected = [False, False, False, False, False, True, False]
+    assert np.all(madmedianrule(a) == expected)
+    # Missing values are ignored, and do not hide the outliers
+    assert np.all(madmedianrule([*a, np.nan]) == [*expected, False])
     with pytest.raises(ValueError, match="Only 1D array / list"):
         madmedianrule([a, a])
 
