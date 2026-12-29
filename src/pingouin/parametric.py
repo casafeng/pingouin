@@ -1773,10 +1773,12 @@ def ancova(data=None, dv=None, between=None, covar=None, effsize="np2"):
     # Fit ANCOVA model: dv ~ 1 + between + covar1 + covar2 + ...
     # The formula is evaluated as Python code by patsy, so it must never contain the column names
     # (which can have any character, e.g. quotes). The columns are renamed to placeholders instead.
+    # Covariates are cast to float because patsy treats booleans as categorical and moves them first,
+    # in which case the rows would not match the order of `covar`.
     covar_names = [f"covar{i}" for i in range(len(covar))]
     model_data = pd.DataFrame(
         {"dv": data[dv], "between": data[between]}
-        | {name: data[c] for name, c in zip(covar_names, covar, strict=True)}
+        | {name: data[c].astype(float) for name, c in zip(covar_names, covar, strict=True)}
     )
     formula = " + ".join(["dv ~ C(between)", *covar_names])
     model = ols(formula, data=model_data).fit()

@@ -992,6 +992,12 @@ def test_ancova():
         ancova(data=df, dv="Scores", covar="Income", between="Method"),
         ancova(data=df, dv="Scores", covar=["Income"], between="Method"),
     )
+    # Boolean covariates give the same results as 0/1, in the order of `covar` (see #604)
+    df["Tall"] = df["BMI"] > df["BMI"].median()
+    kwargs = dict(dv="Scores", covar=["Income", "Tall"], between="Method")
+    pd.testing.assert_frame_equal(
+        ancova(data=df, **kwargs), ancova(data=df.astype({"Tall": int}), **kwargs)
+    )
     # Column names are never evaluated as code in the model formula (any name is accepted)
     aov = ancova(data=df, dv="Scores", covar=["Income", "BMI"], between="Method")
     names = {
